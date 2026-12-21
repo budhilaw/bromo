@@ -10,7 +10,7 @@ let helperMachService = "com.budhilaw.bromo.helper"
 ///
 /// Bumped whenever the protocol changes. The app compares it against its own and installs again
 /// when they differ, which is what stops a new app talking to an old root daemon.
-let helperVersion = "2"
+let helperVersion = "3"
 
 /// What a volume's first sector says it holds: "ntfs", "exfat", or nothing for anything else.
 ///
