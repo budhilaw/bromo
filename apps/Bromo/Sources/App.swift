@@ -277,6 +277,7 @@ struct NtfsApp: App {
                 // a renewal that does not happen is covered by the grace period, and a licence
                 // window is where anybody who wants to know goes.
                 .task { await Pro.shared.renewIfDue() }
+                .task { Helper.shareWithDiskUtility() }
         }
         .defaultSize(width: MainWindow.windowWidth, height: MainWindow.windowHeight)
         // The window is one size and stays it. `contentSize` is what makes the frame follow what the

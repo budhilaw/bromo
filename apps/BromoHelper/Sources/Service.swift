@@ -48,6 +48,44 @@ final class Service: NSObject, BromoHelperProtocol {
         reply(helperVersion)
     }
 
+    /// Disk Utility never asks the extension to check a volume. It runs the check tool of a bundle
+    /// in /Library/Filesystems, and with none there it hands an NTFS volume to the ExFAT check,
+    /// which calls a healthy drive damaged. Both ends of the copy are fixed here, never given.
+    func shareWithDiskUtility(with reply: @escaping (Bool, String) -> Void) {
+        let helper = Bundle.main.executableURL ?? URL(fileURLWithPath: CommandLine.arguments[0])
+        let source = helper
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("Resources")
+            .appendingPathComponent("bromo.fs")
+        let home = URL(fileURLWithPath: "/Library/Filesystems")
+        let installed = home.appendingPathComponent("bromo.fs")
+        let files = FileManager.default
+
+        var directory: ObjCBool = false
+        guard files.fileExists(atPath: source.path, isDirectory: &directory), directory.boolValue else {
+            return refuse("this copy of Bromo carries no filesystem bundle", reply)
+        }
+        if files.contentsEqual(atPath: source.path, andPath: installed.path) {
+            return reply(true, "current")
+        }
+        // Copied beside its place and then swapped in, so Disk Utility never finds half a bundle.
+        let staged = home.appendingPathComponent(".bromo.fs.\(getpid())")
+        do {
+            try? files.removeItem(at: staged)
+            try files.copyItem(at: source, to: staged)
+            if files.fileExists(atPath: installed.path) {
+                _ = try files.replaceItemAt(installed, withItemAt: staged)
+            } else {
+                try files.moveItem(at: staged, to: installed)
+            }
+            reply(true, "installed")
+        } catch {
+            try? files.removeItem(at: staged)
+            reply(false, error.localizedDescription)
+        }
+    }
+
     func filesystem(device: String, with reply: @escaping (Bool, String) -> Void) {
         guard let device = Guard.device(device) else {
             return refuse("\(device) is not a device", reply)

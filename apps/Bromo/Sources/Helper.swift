@@ -137,6 +137,17 @@ enum Helper {
         return done.wait(timeout: .now() + seconds) == .success && answered.outcome.succeeded
     }
 
+    /// Keep the bundle Disk Utility checks NTFS volumes with in step with this copy of the app.
+    ///
+    /// Asked quietly and off the main thread: it costs a comparison when nothing changed, and a
+    /// helper that is not switched on yet is asked again the next time the window opens.
+    static func shareWithDiskUtility() {
+        DispatchQueue.global(qos: .utility).async {
+            guard isReady else { return }
+            _ = ask(timeout: 30) { helper, answer in helper.shareWithDiskUtility(with: answer) }
+        }
+    }
+
     /// Register the helper afresh, for an app replaced since the system last recorded it.
     ///
     /// The system pins the helper it will start to the code it saw when the job was registered, so

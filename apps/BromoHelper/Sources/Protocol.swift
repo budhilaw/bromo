@@ -10,7 +10,7 @@ let helperMachService = "com.budhilaw.bromo.helper"
 ///
 /// Bumped whenever the protocol changes. The app compares it against its own and installs again
 /// when they differ, which is what stops a new app talking to an old root daemon.
-let helperVersion = "3"
+let helperVersion = "4"
 
 /// What a volume's first sector says it holds: "ntfs", "exfat", or nothing for anything else.
 ///
@@ -50,6 +50,9 @@ func firstSector(of device: String) -> [UInt8]? {
 protocol BromoHelperProtocol {
     /// What this helper is, so the app can tell an old one from the one it shipped with.
     func version(with reply: @escaping (String) -> Void)
+
+    /// Put this app's filesystem bundle where Disk Utility looks for one.
+    func shareWithDiskUtility(with reply: @escaping (Bool, String) -> Void)
 
     /// What the first sector of `device` says it holds. Reads one block and unmounts nothing.
     func filesystem(device: String, with reply: @escaping (Bool, String) -> Void)

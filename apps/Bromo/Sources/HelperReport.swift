@@ -28,7 +28,10 @@ enum HelperReport {
             helper.version(with: { version in answer(true, version) })
         }
         print(said.succeeded ? "helper answered, version \(said.output)" : "helper: \(said.output)")
-        return said.succeeded
+        guard said.succeeded else { return false }
+        let shared = Helper.ask(timeout: 30) { helper, answer in helper.shareWithDiskUtility(with: answer) }
+        print("Disk Utility bundle: \(shared.output)")
+        return shared.succeeded
     }
 
     /// The status in words, since its raw value says nothing to anybody reading a terminal.
