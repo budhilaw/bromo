@@ -338,6 +338,7 @@ touch "$APP"
 # And then take the extension back out of the running. Registering the bundle offers its extension
 # to the system beside the installed one, and which of two copies macOS loads at the next mount is
 # not something this build gets a say in.
+[ -x "$LSREGISTER" ] && "$LSREGISTER" -u "$EXTENSION" >/dev/null 2>&1
 pluginkit -r "$EXTENSION" >/dev/null 2>&1 || true
 
 echo "built $APP for$SLICES"
