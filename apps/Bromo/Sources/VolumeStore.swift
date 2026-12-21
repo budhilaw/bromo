@@ -353,16 +353,30 @@ final class VolumeStore {
     /// Registering is asked for once and is cheap to repeat: a helper already registered reports
     /// itself so and nothing happens. What cannot be done from here is approving it, which is the
     /// system's to ask and the person's to answer.
-    func settleHelper() {
+    ///
+    /// Just after an update the system refuses with "Operation not permitted" for some seconds while
+    /// it takes in the new copy, and then registers the helper without complaint. So a refusal is
+    /// asked about again before anybody is told, and what they are told says what it is about.
+    func settleHelper(attempt: Int = 1) {
         if isPreview { return }
         if Helper.status == .notRegistered || Helper.status == .notFound {
             if let trouble = Helper.install() {
-                problem = trouble
+                if attempt < Self.helperAttempts {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in
+                        self?.settleHelper(attempt: attempt + 1)
+                    }
+                } else {
+                    problem =
+                        "macOS would not register Bromo's helper, which checks, repairs and erases "
+                        + "drives. Quit Bromo and open it again.\n\n" + trouble
+                }
             }
         }
         needsHelperApproval = Helper.status == .requiresApproval
         Watch.install()
     }
+
+    private static let helperAttempts = 5
 
     /// Open the list where the helper is switched on.
     func showHelperApproval() {
