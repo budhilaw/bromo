@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>Bromo</string>
+    <key>CFBundleDisplayName</key>
+    <string>Bromo</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.budhilaw.bromo</string>
+    <key>CFBundleVersion</key>
+    <string>0.1.0</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.1.0</string>
+    <key>CFBundleExecutable</key>
+    <string>Bromo</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <!-- Without a declared region LaunchServices refuses to enumerate the app's extensions at all,
+         skipping each one as "current region is not supported by parent app". -->
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleAllowMixedLocalizations</key>
+    <true/>
+    <key>CFBundleSupportedPlatforms</key>
+    <array>
+        <string>MacOSX</string>
+    </array>
+    <key>CFBundleIconFile</key>
+    <string>Bromo</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <!-- Where the app asks whether a newer release exists. HTTPS only; anything else is ignored. -->
+    <key>BromoUpdateFeed</key>
+    <string>https://bromo.budhilaw.com/updates/stable.json</string>
+    <key>NSHumanReadableCopyright</key>
+    <string>Ericsson Budhilaw</string>
+</dict>
+</plist>

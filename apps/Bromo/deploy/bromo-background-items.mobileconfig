@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Managed login items, macOS 13 and later. Marks Bromo's two launchd jobs as managed, so they
+	     are allowed without the user approving them in Login Items and cannot be switched off there.
+	     Device channel only, and macOS refuses it when installed by hand: it must come from MDM.
+	     Replace com.example and Example Organisation with your own, and give each PayloadUUID a
+	     fresh value from uuidgen if your management system does not do that itself. -->
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>PayloadIdentifier</key>
+			<string>com.example.bromo.background-items.rules</string>
+			<key>PayloadUUID</key>
+			<string>6AE237F3-94C3-4FF4-83C3-20C909B866E3</string>
+			<key>PayloadDisplayName</key>
+			<string>Bromo background items</string>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.budhilaw.bromo.helper</string>
+					<key>TeamIdentifier</key>
+					<string>U9972488NN</string>
+					<key>Comment</key>
+					<string>Bromo's root helper: check, repair, rename and erase without a password</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.budhilaw.bromo.watch</string>
+					<key>TeamIdentifier</key>
+					<string>U9972488NN</string>
+					<key>Comment</key>
+					<string>Bromo's per-user agent: watches for drives while the app is closed</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadIdentifier</key>
+	<string>com.example.bromo.background-items</string>
+	<key>PayloadUUID</key>
+	<string>AB73852B-7D86-4D4D-BD51-F99CA143B3CE</string>
+	<key>PayloadDisplayName</key>
+	<string>Bromo: background items</string>
+	<key>PayloadDescription</key>
+	<string>Allows Bromo's helper and agent to run without approval in Login Items.</string>
+	<key>PayloadOrganization</key>
+	<string>Example Organisation</string>
+</dict>
+</plist>

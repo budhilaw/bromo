@@ -1,0 +1,5 @@
+// The C ABI as a module, over the header tools/fetch-engine.sh puts under engine/.
+module CNTFS {
+    header "../../../../engine/include/ntfs.h"
+    export *
+}

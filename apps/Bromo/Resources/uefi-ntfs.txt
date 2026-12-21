@@ -1,0 +1,75 @@
+uefi-ntfs.img
+
+WHAT IT IS
+    A one megabyte FAT12 filesystem image holding UEFI boot loaders and filesystem
+    drivers. Bromo writes it to a small partition at the end of a drive it lays out as
+    Windows installation media.
+
+WHY IT IS HERE
+    Firmware reads FAT and nothing else. An installation image whose sources folder
+    holds a file larger than four gigabytes cannot live on FAT32, and one compressed
+    solidly cannot be split into pieces that would fit, so the installation goes on an
+    NTFS partition instead. The loaders in this image are what carry the firmware
+    across to that partition.
+
+    Nothing written here could replace them. A driver the firmware will load while
+    Secure Boot is on has to carry Microsoft's signature, and that signature is on
+    these binaries and cannot be moved to other ones.
+
+WHERE IT CAME FROM
+    https://github.com/pbatard/rufus/blob/master/res/uefi/uefi-ntfs.img
+    sha256 72683fa1250eeea772d3399277b434d4e55ba8dd0dc926e52d817e701fc2eb9e
+
+    Sources for what it contains:
+      NTFS drivers        https://github.com/pbatard/ntfs-3g
+      exFAT drivers       https://github.com/pbatard/efifs
+      UEFI:NTFS loaders   https://github.com/pbatard/uefi-ntfs
+
+THIS COPY IS MODIFIED
+    sha256 e07b7b7fc0145e161fd8a13417dbe78f2e154c97f44b6cc2748d6ec2384872f4
+
+    The original names its FAT volume RUFUS_BOOT, which put the name of another
+    program on a drive this one made. Three regions were changed and nothing else:
+
+      0x0002b  11 bytes  volume label in the boot sector
+                         "RUFUS_BOOT " -> "BROMO_BOOT "
+      0x00a00  11 bytes  volume label entry in the root directory
+                         "RUFUS_BOOT " -> "BROMO_BOOT "
+      0xf6a00 177 bytes  README.txt, rewritten at exactly its own length so the size
+                         recorded in its directory entry stays true
+
+    No executable was touched. Every .efi file is byte for byte the one published
+    upstream, so the Secure Boot signatures on them still hold, and the directory the
+    loader reads its drivers from is still named EFI/Rufus because the loader looks
+    for that name.
+
+LICENCES
+    This image is not Bromo's work. It is carried in the application bundle and
+    written to a drive unchanged apart from the three regions above, which is
+    aggregation rather than derivation, so the terms Bromo itself is offered under do
+    not change.
+
+      The NTFS drivers and the UEFI:NTFS loaders are GPL-2.0.  See COPYING.GPLv2.
+      The exFAT drivers, from EfiFs, are GPL-3.0.             See COPYING.GPLv3.
+
+    Anyone who receives this image is entitled to its source. The source is at the
+    addresses above, and the modification is the three regions listed here, which is
+    everything needed to reproduce this file from the published one.
+
+CONTENTS
+    /EFI/Boot/bootaa64.efi
+    /EFI/Boot/bootarm.efi
+    /EFI/Boot/bootia32.efi
+    /EFI/Boot/bootriscv64.efi
+    /EFI/Boot/bootx64.efi
+    /EFI/Rufus/exfat_aa64.efi
+    /EFI/Rufus/exfat_arm.efi
+    /EFI/Rufus/exfat_ia32.efi
+    /EFI/Rufus/exfat_riscv64.efi
+    /EFI/Rufus/exfat_x64.efi
+    /EFI/Rufus/ntfs_aa64.efi
+    /EFI/Rufus/ntfs_arm.efi
+    /EFI/Rufus/ntfs_ia32.efi
+    /EFI/Rufus/ntfs_riscv64.efi
+    /EFI/Rufus/ntfs_x64.efi
+    /README.txt

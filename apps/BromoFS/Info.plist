@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>BromoFS</string>
+    <key>CFBundleDisplayName</key>
+    <string>NTFS</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.budhilaw.bromo.fsmodule</string>
+    <key>CFBundleExecutable</key>
+    <string>BromoFS</string>
+    <key>CFBundlePackageType</key>
+    <string>XPC!</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleSupportedPlatforms</key>
+    <array>
+        <string>MacOSX</string>
+    </array>
+    <key>CFBundleVersion</key>
+    <string>0.1.0</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.1.0</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>15.4</string>
+    <key>EXAppExtensionAttributes</key>
+    <dict>
+        <key>EXExtensionPointIdentifier</key>
+        <string>com.apple.fskit.fsmodule</string>
+        <key>EXExtensionPrincipalClass</key>
+        <string>BromoFileSystem</string>
+        <key>FSCheckOptionSyntax</key>
+        <dict>
+            <key>shortOptions</key>
+            <string>ynqf</string>
+        </dict>
+        <key>FSFormatOptionSyntax</key>
+        <dict>
+            <key>shortOptions</key>
+            <string>v:c:</string>
+        </dict>
+        <key>FSPersonalities</key>
+        <dict>
+            <key>NTFS</key>
+            <dict>
+                <key>FSName</key>
+                <string>Windows NT File System (NTFS)</string>
+                <key>FSFormatContentMask</key>
+                <string>Windows_NTFS</string>
+                <key>FSFormatMinimumSize</key>
+                <integer>1048576</integer>
+                <key>FSFormatMaximumSize</key>
+                <integer>144115188075855872</integer>
+            </dict>
+        </dict>
+        <key>FSVolumeAlwaysIgnoreOwnership</key>
+        <true/>
+        <key>FSShortName</key>
+        <string>bromo</string>
+        <key>FSSupportsBlockResources</key>
+        <true/>
+        <key>FSSupportsKernelOffloadedIO</key>
+        <true/>
+        <key>FSSupportsServerURLs</key>
+        <false/>
+        <!-- Each order is a hundred below the lowest Apple probe for that media type: probing stops at the first success, and Apple's read-only driver recognises every NTFS volume, so a module ordered after it is never asked. -->
+        <key>FSMediaTypes</key>
+        <dict>
+            <key>EBD0A0A2-B9E5-4433-87C0-68B6B72699C7</key>
+            <dict>
+                <key>FSMediaProperties</key>
+                <dict>
+                    <key>Content Hint</key>
+                    <string>EBD0A0A2-B9E5-4433-87C0-68B6B72699C7</string>
+                    <key>Leaf</key>
+                    <true/>
+                </dict>
+                <key>FSProbeOrder</key>
+                <integer>900</integer>
+            </dict>
+            <!-- A whole disk formatted with no partition table, which is how Windows writes a USB stick. It carries no content hint, so this entry declares none: the media being whole and a leaf is what names it. -->
+            <key>Partitionless</key>
+            <dict>
+                <key>FSMediaProperties</key>
+                <dict>
+                    <key>Leaf</key>
+                    <true/>
+                    <key>Whole</key>
+                    <true/>
+                </dict>
+                <!-- Below the 4000 that exfat, msdos and ntfs all declare here, and above cd9660 at 3000, so this module wins NTFS without being asked ahead of filesystems it has nothing to do with. -->
+                <key>FSProbeOrder</key>
+                <integer>3900</integer>
+            </dict>
+            <key>Windows_NTFS</key>
+            <dict>
+                <key>FSMediaProperties</key>
+                <dict>
+                    <key>Content Hint</key>
+                    <string>Windows_NTFS</string>
+                    <key>Leaf</key>
+                    <true/>
+                </dict>
+                <key>FSProbeOrder</key>
+                <integer>900</integer>
+            </dict>
+        </dict>
+    </dict>
+</dict>
+</plist>

@@ -1,0 +1,23 @@
+Bromo engine binaries
+
+Copyright (c) 2026 Ericsson Budhilaw. All rights reserved.
+
+The files that tools/fetch-engine.sh downloads (libntfs_ffi.a, bromo,
+fsck_bromo, newfs_bromo, mount_bromo) are the Bromo NTFS engine in compiled
+form. Its source is not published.
+
+You may download these files and link or bundle them, unmodified, to build and
+run Bromo from the source in this repository, for your own use.
+
+You may not, without written permission:
+
+- include them in another product, or distribute them on their own or as part
+  of anything other than a build of this repository;
+- sell them, or sell access to them;
+- reverse engineer, decompile or disassemble them, except where the law gives
+  you that right regardless of this licence.
+
+The files are provided as they are, with no warranty of any kind. A filesystem
+driver can lose data. Keep a backup of anything you cannot replace.
+
+To use the engine in a product of your own, write to ericsson@budhilaw.com.

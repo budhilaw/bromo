@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.budhilaw.bromo.helper</string>
+	<!-- Relative to the application bundle, which is what lets the helper be carried inside the app
+	     rather than copied into /Library and left behind when the app is dragged to the bin. -->
+	<key>BundleProgram</key>
+	<string>Contents/MacOS/BromoHelper</string>
+	<!-- On demand. launchd starts the helper when the app first asks for it and lets it idle out
+	     again, so there is no root process sitting there for the life of the login session. -->
+	<key>MachServices</key>
+	<dict>
+		<key>com.budhilaw.bromo.helper</key>
+		<true/>
+	</dict>
+	<!-- What the system shows this under in Login Items, so somebody turning it off knows what they
+	     are turning off. Without it the entry reads as a bare identifier. -->
+	<key>AssociatedBundleIdentifiers</key>
+	<array>
+		<string>com.budhilaw.bromo</string>
+	</array>
+</dict>
+</plist>

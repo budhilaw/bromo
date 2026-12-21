@@ -1,0 +1,28 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the engine
+        run: tools/fetch-engine.sh
+      - name: Build the app
+        run: apps/Bromo/build.sh
+      - name: The helper's checks
+        run: apps/Bromo/build/Bromo.app/Contents/MacOS/BromoHelper --self-test
+      - name: The app's checks
+        run: apps/Bromo/build/Bromo.app/Contents/MacOS/Bromo --self-test
+      - name: The Swift wrapper against a real volume
+        run: apps/NTFSVolume/test.sh
+      - name: The extension against a real volume
+        run: apps/BromoFS/test.sh

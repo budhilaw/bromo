@@ -1,0 +1,11 @@
+{
+  "note": "Written by the Go server's tests and read by the app's self test, so one layout has two implementations that are checked against each other. The signing key here is for tests only and is not the key the real server uses.",
+  "publicKey": "TQ7DoNA/7/+TqbzOKiS0BtRvRK7/H3eH2u2xPKr6QCw=",
+  "key": "0123456789ABCDEFGHJK",
+  "machineHex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+  "tier": 1,
+  "issued": 1800000000,
+  "expires": 1802592000,
+  "features": 7,
+  "entitlement": "QlJPTU9FTlQBMDEyMzQ1Njc4OUFCQ0RFRkdISkugoaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+vwEAAAAAa0nSAAAAAABrcV8AAAAABzeddfuEZsu0Tv6TgPT3rhxdJG6WxphqGoHTYocEhPX0JtmUC6stgJDTTg3k4N7IVMahUPnRTM1kDnt44jTLDgc="
+}

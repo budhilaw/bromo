@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.budhilaw.bromo.watch</string>
+	<key>BundleProgram</key>
+	<string>Contents/MacOS/Bromo</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>Bromo</string>
+		<string>--watch</string>
+	</array>
+	<!-- For the life of the login session, the app open or not. A mount whose extension died stays
+	     until something forces it off, and a drive plugged in with Bromo quit has nobody else. -->
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>ProcessType</key>
+	<string>Background</string>
+	<key>AssociatedBundleIdentifiers</key>
+	<array>
+		<string>com.budhilaw.bromo</string>
+	</array>
+</dict>
+</plist>

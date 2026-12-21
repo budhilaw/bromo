@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Privacy Preferences Policy Control, macOS 10.14 and later. Gives Bromo Full Disk Access,
+	     which checking and repairing a volume need because they read the raw device. Mounting does
+	     not need it. Device channel only, on a Mac whose MDM enrolment is user approved or automated,
+	     and macOS refuses it when installed by hand.
+	     The code requirements are Bromo's designated requirements, as printed by
+	         codesign -d -r- /Applications/Bromo.app
+	     and they hold for every release signed by the same team.
+	     Replace com.example and Example Organisation with your own, and give each PayloadUUID a
+	     fresh value from uuidgen if your management system does not do that itself. -->
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadType</key>
+			<string>com.apple.TCC.configuration-profile-policy</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>PayloadIdentifier</key>
+			<string>com.example.bromo.full-disk-access.policy</string>
+			<key>PayloadUUID</key>
+			<string>0842F66E-BEE9-45F0-BFC0-CE4F748B3CE7</string>
+			<key>PayloadDisplayName</key>
+			<string>Bromo Full Disk Access</string>
+			<key>Services</key>
+			<dict>
+				<key>SystemPolicyAllFiles</key>
+				<array>
+					<dict>
+						<key>Identifier</key>
+						<string>com.budhilaw.bromo</string>
+						<key>IdentifierType</key>
+						<string>bundleID</string>
+						<key>CodeRequirement</key>
+						<string>identifier "com.budhilaw.bromo" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = U9972488NN</string>
+						<key>Allowed</key>
+						<true/>
+					</dict>
+					<dict>
+						<key>Identifier</key>
+						<string>/Applications/Bromo.app/Contents/MacOS/BromoHelper</string>
+						<key>IdentifierType</key>
+						<string>path</string>
+						<key>CodeRequirement</key>
+						<string>identifier BromoHelper and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = U9972488NN</string>
+						<key>Allowed</key>
+						<true/>
+					</dict>
+				</array>
+			</dict>
+		</dict>
+	</array>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadIdentifier</key>
+	<string>com.example.bromo.full-disk-access</string>
+	<key>PayloadUUID</key>
+	<string>F45951C1-A16E-4EE8-8EEE-617EDFD5CE2B</string>
+	<key>PayloadDisplayName</key>
+	<string>Bromo: Full Disk Access</string>
+	<key>PayloadDescription</key>
+	<string>Grants Bromo Full Disk Access so it can check and repair NTFS volumes.</string>
+	<key>PayloadOrganization</key>
+	<string>Example Organisation</string>
+</dict>
+</plist>

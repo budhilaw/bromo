@@ -1,0 +1,5 @@
+/engine
+/apps/Bromo/build
+/apps/BromoFS/build
+/apps/NTFSVolume/.build
+.DS_Store
