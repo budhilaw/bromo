@@ -320,22 +320,31 @@ final class VolumeStore {
             UserDefaults.standard.set(true, forKey: Self.extensionWasOnKey)
             extensionWentOff = false
             needsExtensionApproval = false
-            offReadings = 0
+            offSince = nil
         } else if Self.wentOff(state, wasOn: UserDefaults.standard.bool(forKey: Self.extensionWasOnKey)) {
             // Just after an update the system is still registering the new copy and answers that
             // there is no extension. Only an answer that stays the same is believed, and it goes on
             // being asked so the sheet closes itself once the extension is back.
-            offReadings += 1
-            if offReadings >= Self.offReadingsBelieved {
+            // Counted in time, not in answers: several things ask at once when the window opens.
+            let since = offSince ?? Date()
+            offSince = since
+            if Date().timeIntervalSince(since) >= Self.offBelievedAfter {
                 extensionWentOff = true
                 needsExtensionApproval = true
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.readModule() }
+            if !askingAgain {
+                askingAgain = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+                    self?.askingAgain = false
+                    self?.readModule()
+                }
+            }
         }
     }
 
-    private var offReadings = 0
-    private static let offReadingsBelieved = 10
+    private var offSince: Date?
+    private var askingAgain = false
+    private static let offBelievedAfter: TimeInterval = 30
 
     /// Whether a state is an extension that used to be on and can be switched back.
     static func wentOff(_ state: Module.State, wasOn: Bool) -> Bool {
