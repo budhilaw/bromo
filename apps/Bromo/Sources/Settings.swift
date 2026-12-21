@@ -9,6 +9,11 @@ import SwiftUI
 struct SettingsView: View {
     let store: VolumeStore
 
+    // Written out: the private state below makes the synthesised one private on older compilers.
+    init(store: VolumeStore) {
+        self.store = store
+    }
+
     /// True while the system's own switch for this app's extensions is on screen.
     @State private var switching = false
 
