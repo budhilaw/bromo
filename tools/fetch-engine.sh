@@ -13,7 +13,7 @@ line=$(grep " $target\$" "$LOCK" || true)
 [ -n "$line" ] || { echo "engine.lock has no engine for $target" >&2; exit 1; }
 version=$(echo "$line" | cut -d' ' -f1)
 expected=$(echo "$line" | cut -d' ' -f2)
-name="bromo-engine-$version-$target.tar.gz"
+name="bromo-engine-$version-$(echo "$expected" | cut -c1-12)-$target.tar.gz"
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

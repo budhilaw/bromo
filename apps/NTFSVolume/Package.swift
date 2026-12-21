@@ -36,6 +36,7 @@ let package = Package(
             linkerSettings: [
                 .unsafeFlags(["-L\(staticLibrary)"]),
                 .linkedLibrary("ntfs_ffi"),
+                .linkedFramework("Security"),
             ]
         ),
         // The tests reach the C module directly, to assert that what this package restates of the

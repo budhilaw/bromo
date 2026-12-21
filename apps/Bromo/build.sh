@@ -132,7 +132,7 @@ for pair in arm64:aarch64-apple-darwin x86_64:x86_64-apple-darwin; do
         -I "$WORK/$arch" -Xcc -fmodule-map-file="$MODULEMAP" \
         -o "$WORK/appex-$arch" \
         "$HERE"/../BromoFS/Sources/*.swift "$WORK/module-$arch.o" \
-        -L "$ENGINE" -lntfs_ffi \
+        -L "$ENGINE" -lntfs_ffi -framework Security \
         -Xlinker -e -Xlinker _NSExtensionMain
     SLICES="$SLICES $arch"
 done

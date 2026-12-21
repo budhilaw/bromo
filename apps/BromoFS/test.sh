@@ -47,6 +47,6 @@ env -u DEVELOPER_DIR -u SDKROOT /usr/bin/swiftc -parse-as-library -module-name B
     "$HERE/Sources/FileSystem.swift" "$HERE/Sources/Volume.swift" "$HERE/Sources/Items.swift" \
     "$HERE/Sources/Maintenance.swift" "$HERE/Sources/Extension.swift" "$HERE/Sources/Events.swift" \
     "$HERE/Tests/VolumeTests.swift" \
-    "$WORK/NTFSVolume.o" -L "$ENGINE" -lntfs_ffi
+    "$WORK/NTFSVolume.o" -L "$ENGINE" -lntfs_ffi -framework Security
 
 BROMO_TEST_IMAGE="$IMAGE" env -u DEVELOPER_DIR -u SDKROOT "$WORK/tests"
