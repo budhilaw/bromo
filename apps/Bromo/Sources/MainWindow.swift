@@ -186,8 +186,10 @@ struct MainWindow: View {
     /// What the info sheet is describing, by device path, or nothing when it is closed.
     @State private var info: Chosen?
     @State private var report: Report?
-    /// True while the sheet for an extension macOS switched off is on screen.
-    @State private var restoringExtension = false
+    /// True while the screen about a switched off extension stands in front of the drives.
+    @State private var gated = false
+    /// Chosen for this run of the app only: the next time it opens, the screen is back.
+    @State private var readOnlyByChoice = false
     /// The columns, which are always both of them.
     ///
     /// A binding that refuses rather than state that is corrected. Dragging the divider hard left
@@ -202,7 +204,19 @@ struct MainWindow: View {
 
     var body: some View {
         Group {
-            if permitted {
+            if permitted, gated {
+                ExtensionGate(
+                    store: store, afterUpdate: store.extensionWentOff,
+                    onDone: {
+                        gated = false
+                        store.sawExtensionGoOff()
+                        store.refresh()
+                    },
+                    onSkip: {
+                        readOnlyByChoice = true
+                        gated = false
+                    })
+            } else if permitted {
                 drives
             } else {
                 Welcome { permitted = true }
@@ -285,16 +299,9 @@ struct MainWindow: View {
                 InfoSheet(subject: .volume(volume))
             }
         }
-        .sheet(isPresented: $restoringExtension) {
-            ModuleSheet(why: ModuleSheet.switchedOff) {
-                restoringExtension = false
-                store.sawExtensionGoOff()
-                store.readModule()
-            }
-        }
-        .onChange(of: store.extensionWentOff, initial: true) { _, off in
-            // Both ways: the sheet closes itself once the system reports the extension on again.
-            restoringExtension = off
+        // Raised here and lowered by the screen itself, which stays a moment to show the switch on.
+        .onChange(of: store.module, initial: true) { _, module in
+            if module.canBeTurnedOn, !readOnlyByChoice { gated = true }
         }
         .safeAreaInset(edge: .top) {
             if store.needsHelperApproval {

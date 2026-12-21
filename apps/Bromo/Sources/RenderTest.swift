@@ -19,6 +19,12 @@ enum RenderTest {
         ok = draw(AnyView(MainWindow(store: Entry.store)), named: "window", seconds: 1.0) && ok
         ok = draw(AnyView(Welcome {}.frame(width: 720, height: 640)), named: "welcome", seconds: 1.0)
             && ok
+        for (state, name): (Module.State, String) in [(.off, "off"), (.ready, "on")] {
+            let gate = ExtensionGate(
+                store: settingsStore(module: state), afterUpdate: true, onDone: {}, onSkip: {})
+            ok = draw(AnyView(gate.frame(width: 1240, height: 720)),
+                named: "extension gate, switch \(name)", seconds: 1.0) && ok
+        }
         // Every state of the setting, because the ones that say why the extension cannot be used
         // are what a person meets on a Mac where it cannot, and the longest of them is what decides
         // whether the screen is tall enough.
@@ -132,6 +138,18 @@ enum RenderTest {
                     InfoSheet(subject: .drive(store.drives.first ?? sampleDrive()))))
             width = 420
             height = 420
+        } else if screen == "gate" || screen == "gate-on" || screen == "gate-first" {
+            let state: Module.State = screen == "gate-on" ? .ready : .off
+            hosting = NSHostingView(
+                rootView: AnyView(
+                    ExtensionGate(
+                        store: settingsStore(module: state), afterUpdate: screen != "gate-first",
+                        onDone: {}, onSkip: {}
+                    )
+                    .frame(width: MainWindow.windowWidth, height: MainWindow.windowHeight)
+                    .windowBackground()))
+            width = MainWindow.windowWidth
+            height = MainWindow.windowHeight
         } else if screen == "extensions" {
             // The system draws this one out of process, so it is worth being able to look at: what
             // appears here is what a person gets, and this app cannot change it.
