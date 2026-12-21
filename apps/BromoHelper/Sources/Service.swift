@@ -66,7 +66,7 @@ final class Service: NSObject, BromoHelperProtocol {
         guard files.fileExists(atPath: source.path, isDirectory: &directory), directory.boolValue else {
             return refuse("this copy of Bromo carries no filesystem bundle", reply)
         }
-        if files.contentsEqual(atPath: source.path, andPath: installed.path) {
+        if files.contentsEqual(atPath: source.path, andPath: installed.path), Self.rootOwns(installed) {
             return reply(true, "current")
         }
         // Copied beside its place and then swapped in, so Disk Utility never finds half a bundle.
@@ -74,6 +74,7 @@ final class Service: NSObject, BromoHelperProtocol {
         do {
             try? files.removeItem(at: staged)
             try files.copyItem(at: source, to: staged)
+            try Self.giveToRoot(staged)
             if files.fileExists(atPath: installed.path) {
                 _ = try files.replaceItemAt(installed, withItemAt: staged)
             } else {
@@ -83,6 +84,40 @@ final class Service: NSObject, BromoHelperProtocol {
         } catch {
             try? files.removeItem(at: staged)
             reply(false, error.localizedDescription)
+        }
+    }
+
+    /// Everything under `bundle`, the bundle itself first.
+    private static func everything(under bundle: URL) -> [String] {
+        [bundle.path] + (FileManager.default.subpaths(atPath: bundle.path) ?? []).map {
+            bundle.appendingPathComponent($0).path
+        }
+    }
+
+    /// Make root the owner of a bundle and the only one who may change it.
+    ///
+    /// A copy keeps the owner of what it copied, which is whoever installed the app. Disk Utility
+    /// runs these tools as root, so a bundle that user could write to would be a way for any
+    /// program of theirs to become root by replacing one.
+    private static func giveToRoot(_ bundle: URL) throws {
+        for path in everything(under: bundle) {
+            var directory: ObjCBool = false
+            FileManager.default.fileExists(atPath: path, isDirectory: &directory)
+            let runs = directory.boolValue || FileManager.default.isExecutableFile(atPath: path)
+            try FileManager.default.setAttributes(
+                [.ownerAccountID: 0, .groupOwnerAccountID: 0, .posixPermissions: runs ? 0o755 : 0o644],
+                ofItemAtPath: path)
+        }
+    }
+
+    /// Whether root owns every part of an installed bundle and nobody else may write to it.
+    private static func rootOwns(_ bundle: URL) -> Bool {
+        everything(under: bundle).allSatisfy { path in
+            guard let facts = try? FileManager.default.attributesOfItem(atPath: path),
+                let owner = facts[.ownerAccountID] as? NSNumber,
+                let mode = facts[.posixPermissions] as? NSNumber
+            else { return false }
+            return owner.intValue == 0 && mode.intValue & 0o022 == 0
         }
     }
 
