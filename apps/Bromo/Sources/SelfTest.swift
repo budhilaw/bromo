@@ -467,6 +467,10 @@ enum SelfTest {
         expect(bootSectorKind([1, 2, 3]).isEmpty, "and a short read as nothing")
         expect(
             Disks.filesystem(
+                device: "disk96s1", mounted: nil, probed: "BromoNTFS", partitionType: nil) == "NTFS",
+            "the bundle's own name for NTFS is shown as NTFS")
+        expect(
+            Disks.filesystem(
                 device: "disk97s1", mounted: nil, probed: "ExFAT", partitionType: "Windows_NTFS",
                 sniff: { _ in "ntfs" }) == "ntfs",
             "the first sector overrules a guess made from the partition type")

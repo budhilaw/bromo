@@ -426,7 +426,14 @@ final class VolumeStore {
                 self.endWork {
                     if point == nil, !outcome.output.contains("User canceled") {
                         let text = outcome.output.isEmpty ? "The volume did not mount." : outcome.output
-                        self.problem = Self.firstLine(text, whenEmpty: "The volume did not mount.")
+                        let said = Self.firstLine(text, whenEmpty: "The volume did not mount.")
+                        // The system's words for refusing to start the extension name no cause.
+                        self.problem =
+                            said.localizedCaseInsensitiveContains("Operation not permitted")
+                            ? "macOS would not start Bromo's file system extension for this volume. "
+                                + "Try again. If it keeps happening, quit Bromo and open it again.\n\n"
+                                + said
+                            : said
                         self.needsFullDiskAccess = text.localizedCaseInsensitiveContains("Full Disk Access")
                     }
                     // From the mount itself: a refresh already under way returns on the stale list.

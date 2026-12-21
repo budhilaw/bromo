@@ -470,7 +470,9 @@ extension Disks {
         {
             return read
         }
-        if let probed, !probed.isEmpty { return probed }
+        // With this app's bundle installed for Disk Utility, the system answers with the bundle's
+        // own name for the filesystem, which is a label for a plist and not for a person.
+        if let probed, !probed.isEmpty { return probed == "BromoNTFS" ? "NTFS" : probed }
         return partitionType ?? ""
     }
 
