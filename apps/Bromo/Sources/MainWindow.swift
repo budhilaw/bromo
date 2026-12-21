@@ -293,7 +293,8 @@ struct MainWindow: View {
             }
         }
         .onChange(of: store.extensionWentOff, initial: true) { _, off in
-            if off { restoringExtension = true }
+            // Both ways: the sheet closes itself once the system reports the extension on again.
+            restoringExtension = off
         }
         .safeAreaInset(edge: .top) {
             if store.needsHelperApproval {

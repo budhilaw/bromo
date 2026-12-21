@@ -335,7 +335,7 @@ final class VolumeStore {
     }
 
     private var offReadings = 0
-    private static let offReadingsBelieved = 4
+    private static let offReadingsBelieved = 10
 
     /// Whether a state is an extension that used to be on and can be switched back.
     static func wentOff(_ state: Module.State, wasOn: Bool) -> Bool {
