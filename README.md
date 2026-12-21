@@ -90,7 +90,8 @@ one, with the reasons written beside the code.
 
 ## Build it
 
-You need a Mac on macOS 15.4 or later with Xcode installed. The released engine is built for Apple
+You need a Mac with Xcode 27 or later, because the extension is written against the FSKit in the
+macOS 27 SDK. The app it builds runs on macOS 15.4 or later. The released engine is built for Apple
 silicon.
 
 ```sh
