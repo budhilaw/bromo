@@ -335,6 +335,10 @@ fi
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 [ -x "$LSREGISTER" ] && "$LSREGISTER" -f "$APP" >/dev/null 2>&1
 touch "$APP"
+# And then take the extension back out of the running. Registering the bundle offers its extension
+# to the system beside the installed one, and which of two copies macOS loads at the next mount is
+# not something this build gets a say in.
+pluginkit -r "$EXTENSION" >/dev/null 2>&1 || true
 
 echo "built $APP for$SLICES"
 lipo -info "$APP/Contents/MacOS/Bromo" 2>/dev/null || true

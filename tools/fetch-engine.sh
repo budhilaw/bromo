@@ -6,7 +6,7 @@
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 LOCK="$ROOT/engine.lock"
-BASE=${BROMO_ENGINE_BASE:-https://bromo.budhilaw.com/downloads/engine}
+BASE=${BROMO_ENGINE_BASE:-https://github.com/budhilaw/bromo/releases/download/engine}
 
 target="$(uname -m | sed 's/arm64/aarch64/')-apple-darwin"
 line=$(grep " $target\$" "$LOCK" || true)
