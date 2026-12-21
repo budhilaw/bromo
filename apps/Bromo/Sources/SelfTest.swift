@@ -469,6 +469,11 @@ enum SelfTest {
             Disks.filesystem(
                 device: "disk96s1", mounted: nil, probed: "BromoNTFS", partitionType: nil) == "NTFS",
             "the bundle's own name for NTFS is shown as NTFS")
+        let named = Volume(
+            device: "/dev/disk96s1", wholeDisk: "/dev/disk96", name: "x", mediaName: "", sizeBytes: 0,
+            filesystem: "ntfs", mountPoint: nil, removable: true, internalBus: false,
+            busProtocol: "USB", smartStatus: "", freeBytes: nil, servedBy: .nothing)
+        expect(named.filesystemName == "NTFS", "and so is the name the mount itself gives")
         expect(
             Disks.filesystem(
                 device: "disk97s1", mounted: nil, probed: "ExFAT", partitionType: "Windows_NTFS",

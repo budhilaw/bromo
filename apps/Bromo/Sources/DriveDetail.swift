@@ -279,7 +279,7 @@ struct DriveDetail: View {
 
         var body: some View {
             HStack(spacing: 6) {
-                Chip(text: volume.filesystem.isEmpty ? "Unknown" : volume.filesystem, tone: .plain)
+                Chip(text: volume.filesystemName, tone: .plain)
                 if volume.isReadOnly {
                     Chip(text: "Read only", tone: .plain)
                 } else if volume.isMounted {
@@ -488,7 +488,7 @@ struct DriveDetail: View {
         private var rows: [(String, String)] {
             var rows = [
                 ("Device", volume.device),
-                ("File system", volume.filesystem.isEmpty ? "Unknown" : volume.filesystem),
+                ("File system", volume.filesystemName),
                 ("Connection", volume.busProtocol.isEmpty ? "Unknown" : volume.busProtocol),
             ]
             if !volume.mediaName.isEmpty { rows.append(("Media", volume.mediaName)) }

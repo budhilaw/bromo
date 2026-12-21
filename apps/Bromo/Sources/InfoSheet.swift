@@ -84,7 +84,7 @@ struct InfoSheet: View {
         switch subject {
         case .drive(let drive): "Drive · \(humanBytes(drive.sizeBytes))"
         case .volume(let volume):
-            "Volume · \(volume.filesystem.isEmpty ? "Unknown" : volume.filesystem)"
+            "Volume · \(volume.filesystemName)"
         }
     }
 
@@ -106,7 +106,7 @@ struct InfoSheet: View {
             var rows: [(String, String)] = [
                 ("Device", volume.device),
                 ("Drive", volume.wholeDisk),
-                ("File system", volume.filesystem.isEmpty ? "Unknown" : volume.filesystem),
+                ("File system", volume.filesystemName),
                 ("Capacity", humanBytes(volume.sizeBytes)),
             ]
             if let free = volume.freeBytes {

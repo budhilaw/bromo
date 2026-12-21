@@ -101,7 +101,7 @@ struct DiskDetail: View {
                         Text(volume.name)
                             .fontWeight(.medium)
                             .lineLimit(1)
-                        Text(volume.filesystem.isEmpty ? "Unknown" : volume.filesystem)
+                        Text(volume.filesystemName)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

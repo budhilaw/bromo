@@ -44,6 +44,17 @@ struct Volume {
             smartStatus: smartStatus, freeBytes: freeBytes, servedBy: servedBy)
     }
 
+    /// The filesystem as a person would write it. What mounted a volume says "ntfs", the system's
+    /// probe says "BromoNTFS" once this app's bundle is installed, and both mean the same thing.
+    var filesystemName: String {
+        if filesystem.isEmpty { return "Unknown" }
+        switch filesystem.lowercased() {
+        case "ntfs", "bromontfs": return "NTFS"
+        case "exfat": return "ExFAT"
+        default: return filesystem
+        }
+    }
+
     /// Whether this is NTFS specifically, which is the one this project can write.
     var isNTFS: Bool {
         filesystem.localizedCaseInsensitiveContains("ntfs")

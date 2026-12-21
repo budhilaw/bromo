@@ -255,7 +255,7 @@ struct Panel: View {
                     Text(volume.name)
                         .font(.system(size: 12.5, weight: .medium))
                         .lineLimit(1)
-                    Text(volume.filesystem.isEmpty ? volume.device : volume.filesystem)
+                    Text(volume.filesystem.isEmpty ? volume.device : volume.filesystemName)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -423,7 +423,7 @@ struct Panel: View {
     private func detailRows(for volume: Volume) -> [(String, String)] {
         var rows = [
             ("Device", volume.wholeDisk),
-            ("Filesystem", volume.filesystem),
+            ("Filesystem", volume.filesystemName),
             ("Capacity", humanBytes(volume.sizeBytes)),
             ("Connection", volume.busProtocol.isEmpty ? "unknown" : volume.busProtocol),
             ("Location", volume.internalBus ? "internal" : "external"),
