@@ -281,6 +281,16 @@ public extension NTFSVolume {
             return VolumeStatistics(out)
         }
 
+        /// What the cache has asked of the drive since the volume was opened, in one line.
+        public func cacheReport() throws -> String {
+            var out = ntfs_cache_out()
+            try check(ntfs_cache(handle, &out))
+            return "read \(out.clusters_read) clusters, wrote \(out.clusters_written) in "
+                + "\(out.device_writes) calls, \(out.barriers) barriers, \(out.clashes) clashes "
+                + "(last at \(out.clash_lcn), \(out.clash_tiers >> 32) met "
+                + "\(out.clash_tiers & 0xFFFF_FFFF)), \(out.overlaps) overlaps"
+        }
+
         /// Find `name` in `parent`, with the metadata of what it names.
         public func lookup(_ name: String, in parent: UInt64) throws -> Found {
             var id: UInt64 = 0

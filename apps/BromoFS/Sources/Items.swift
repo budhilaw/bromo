@@ -97,8 +97,11 @@ struct Offload {
     /// Bytes the kernel has asked to be given room for, which is what says more will follow.
     var grown: UInt64 = 0
 
-    /// Whether room was taken past what was asked, to be given back when the file is closed.
+    /// Whether room was taken past what was asked, to be given back once the writer has stopped.
     var spare = false
+
+    /// Whether a look at the spare room found the writer had asked for nothing since the last look.
+    var idle = false
 
     /// Whether room was taken for the kernel at all, to be squared up when it lets go.
     var reserved = false

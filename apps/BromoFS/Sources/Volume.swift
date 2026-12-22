@@ -77,7 +77,7 @@ final class BlockDevice: NTFSDevice {
 /// things open.
 @objc(BromoVolume)
 final class BromoVolume: FSVolume, FSVolume.Operations, FSVolume.PathConfOperations,
-    FSVolume.ReadWriteOperations, FSVolume.OpenCloseOperations, FSVolume.XattrOperations,
+    FSVolume.ReadWriteOperations, FSVolume.XattrOperations,
     FSVolumeKernelOffloadedIOOperations, FSVolume.PreallocateOperations, FSVolume.ItemDeactivation
 {
     /// Entries one page of a listing asks the library for.
@@ -224,6 +224,11 @@ final class BromoVolume: FSVolume, FSVolume.Operations, FSVolume.PathConfOperati
         for item in items.forgetAll() {
             finish(with: item, held: true)
         }
+        try? volume.withVolume { _ in
+            sparing.removeAll()
+            spareWatch?.cancel()
+            spareWatch = nil
+        }
         replyHandler(nil)
     }
 
@@ -236,7 +241,8 @@ final class BromoVolume: FSVolume, FSVolume.Operations, FSVolume.PathConfOperati
     func unmount(replyHandler: @escaping () -> Void) {
         do {
             try volume.synchronize()
-            Events.closed("unmounted, settled")
+            let report = (try? volume.withVolume { try $0.cacheReport() }) ?? "no report"
+            Events.closed("unmounted, settled: \(report)")
         } catch {
             Events.refused((error as? NTFSError)?.errnoCode ?? EIO, "the settle at unmount: \(error)")
         }
@@ -258,6 +264,62 @@ final class BromoVolume: FSVolume, FSVolume.Operations, FSVolume.PathConfOperati
     /// under a copy would make the copy mean two different things at once. Taking it off takes
     /// effect the next time the drive is mounted.
     private var defersWrites = false
+
+    /// Files holding room taken ahead of their writer. Touched only inside the volume's lock.
+    private var sparing: [UInt64: BromoItem] = [:]
+
+    /// What looks at those files, running only while there are any.
+    private var spareWatch: DispatchSourceTimer?
+
+    /// Seconds between looks. Room is given back at the second look that finds its writer stopped.
+    private static let spareLook = 2
+
+    /// Start looking at spare room, if nothing is already. Called inside the volume's lock.
+    private func watchSpare() {
+        guard spareWatch == nil else {
+            return
+        }
+        let watch = DispatchSource.makeTimerSource(queue: .global(qos: .utility))
+        watch.schedule(
+            deadline: .now() + .seconds(Self.spareLook), repeating: .seconds(Self.spareLook))
+        watch.setEventHandler { [weak self] in
+            self?.giveBackSpare()
+        }
+        spareWatch = watch
+        watch.resume()
+    }
+
+    /// Give back room taken ahead of writers that have stopped.
+    ///
+    /// The kernel says nothing when a file it was writing is closed unless asked to for every file,
+    /// and being asked for every file is a round trip for each one that was only read. So the room
+    /// is watched instead: a writer that begins nothing and asks for nothing between two looks has
+    /// stopped, and one that had not simply takes the room again with its next request.
+    private func giveBackSpare() {
+        try? volume.withVolume { session in
+            for (id, item) in sparing {
+                guard item.offload.spare, items.holds(item) else {
+                    sparing.removeValue(forKey: id)
+                    continue
+                }
+                // A write still on its way lands inside what is kept, so it is not waited for.
+                guard item.offload.idle else {
+                    item.offload.idle = true
+                    continue
+                }
+                sparing.removeValue(forKey: id)
+                item.offload.spare = false
+                // The kernel still holds the item, and with it everything it was told of.
+                try? session.trim(
+                    id,
+                    keeping: max(item.offload.mapped, item.offload.promised, item.offload.owed))
+            }
+            if sparing.isEmpty {
+                spareWatch?.cancel()
+                spareWatch = nil
+            }
+        }
+    }
 
     /// Settle the volume, as hard as the caller asked for.
     ///
@@ -663,38 +725,9 @@ final class BromoVolume: FSVolume, FSVolume.Operations, FSVolume.PathConfOperati
 
     // MARK: - Opening and closing
 
-    func openItem(
-        _ item: FSItem,
-        modes: FSVolume.OpenModes,
-        replyHandler: @escaping ((any Error)?) -> Void
-    ) {
-        do {
-            // An item this volume no longer stands behind is refused here rather than at the read
-            // that would follow. The record itself is not read for it, for the reason `verify` gives.
-            _ = try known(item)
-            // A volume that cannot be written says so here rather than at the first write, which is
-            // what a caller asking to write expects and the only place this module can answer it.
-            guard writable || !modes.contains(.write) else {
-                throw NTFSError.refused(NTFSErrno.readOnly, "this volume was opened for reading only")
-            }
-            replyHandler(nil)
-        } catch {
-            replyHandler(failure(error))
-        }
-    }
-
-    func closeItem(
-        _ item: FSItem,
-        modes: FSVolume.OpenModes,
-        replyHandler: @escaping ((any Error)?) -> Void
-    ) {
-        // Nothing is held open to give back: every operation names a record by its id and the library
-        // keeps no state per file. What is durable is settled by `synchronize`, which FSKit calls on
-        // its own and unmounting calls again, and not by the last close of one file. A close is
-        // answered rather than refused even for an item whose record has gone, since removing a file
-        // that something still has open is exactly how that happens.
-        replyHandler(nil)
-    }
+    // Neither is answered here, on purpose. A volume that does not take them is not asked, and each
+    // was a round trip to this process for every file touched while doing nothing the other calls
+    // do not: a write to a read only volume is refused where it is made, and nothing is held open.
 
     // MARK: - Extended attributes
 
@@ -1239,8 +1272,9 @@ extension BromoVolume {
     /// The most room taken ahead of a writer in one go.
     private static let mostSpare: UInt64 = 1 << 30
 
-    /// Asked for on every last close, because room taken ahead of a writer is given back there.
-    var itemDeactivationPolicy: FSVolume.ItemDeactivationOptions { .always }
+    /// Asked for where a removed file's clusters are given back. Asked for every file it was a
+    /// round trip for each one only read; room taken ahead of a writer is watched for instead.
+    var itemDeactivationPolicy: FSVolume.ItemDeactivationOptions { .forRemovedItems }
 
     /// Decide once which way FSKit reaches the content of an item, and read what it is told now.
     ///
@@ -1314,6 +1348,9 @@ extension BromoVolume {
                 try session.settle(item.id, upTo: item.offload.owed)
             }
             item.offload = Offload(route: item.offload.route)
+            if sparing[item.id] === item {
+                sparing.removeValue(forKey: item.id)
+            }
             try session.trim(item.id, keeping: 0)
         }
     }
@@ -1333,6 +1370,7 @@ extension BromoVolume {
                 return
             }
             ours.offload.spare = false
+            sparing.removeValue(forKey: ours.id)
             // The kernel still holds the item, and with it everything it was told of.
             try session.trim(
                 ours.id,
@@ -1372,6 +1410,11 @@ extension BromoVolume {
                     try session.reserve(found.id, upTo: end, spare: spare)
                     state.reserved = true
                     state.spare = state.spare || spare > 0
+                    state.idle = false
+                    if state.spare {
+                        sparing[found.id] = found
+                        watchSpare()
+                    }
                     if end > state.mapped {
                         state.grown += end - max(state.mapped, start)
                     }
