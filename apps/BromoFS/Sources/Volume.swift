@@ -1059,7 +1059,9 @@ final class BromoVolume: FSVolume, FSVolume.Operations, FSVolume.PathConfOperati
             let asked = request.mode & Self.modeBits
             // The mode an item with none stored already answers is not a change. Every new file
             // arrives asking for exactly that, and storing it costs a rewrite of its folder's index.
-            if current.mode != nil || asked != permissions(of: current) {
+            // Nor is the mode it already has: a copy sets the same one several times over.
+            let answered = current.mode.map { $0 & Self.modeBits } ?? permissions(of: current)
+            if asked != answered {
                 changes.mode = asked
             }
             consumed.insert(.mode)
